@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.8cm]{geometry}
+\usepackage{semestra}
+\usepackage[hidelinks]{hyperref}
+\title{The \textsf{semestra} package}
+\author{Knwdle\thanks{\url{https://knwdle.com}, divyanshu@knwdle.com}}
+\date{Version 0.1.0, 2026-12-26}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\begin{document}
+\maketitle
+\textsf{semestra} typesets one grade table per semester and works out the
+credit-weighted GPA of each semester and the cumulative GPA (CGPA). It is meant
+for transcripts, marksheets, scholarship applications and study plans.
+
+\section{Example}
+\begin{verbatim}
+\usepackage{semestra}
+...
+\begin{semester}{Fall 2025}
+  \course{Calculus I}{4}{A-}
+  \course{General Chemistry}{4}{B+}
+  \course{Academic Writing}{3}{A}
+  \course{First-Year Seminar}{1}{P}
+\end{semester}
+\begin{semester}{Spring 2026}
+  \course{Calculus II}{4}{B}
+  \course{World History}{3}{A}
+\end{semester}
+Cumulative GPA: \cumulativegpa
+\end{verbatim}
+
+\begin{semester}{Fall 2025}
+  \course{Calculus I}{4}{A-}
+  \course{General Chemistry}{4}{B+}
+  \course{Academic Writing}{3}{A}
+  \course{First-Year Seminar}{1}{P}
+\end{semester}
+\begin{semester}{Spring 2026}
+  \course{Calculus II}{4}{B}
+  \course{World History}{3}{A}
+\end{semester}
+Cumulative GPA: \cumulativegpa
+
+\section{Commands}
+\begin{description}
+\item[\texttt{semester} environment] Takes the name of the semester. It prints
+  the table and adds its courses to the cumulative GPA.
+\item[\texttt{\textbackslash course\{title\}\{credits\}\{grade\}}] One course. Leave the
+  grade empty if there is none yet.
+\item[\texttt{\textbackslash cumulativegpa}] The GPA of all semesters so far. It weights by
+  credits, so it can differ from the plain average of the semester GPAs.
+\item[\texttt{\textbackslash resetgpa}] Starts the cumulative GPA again, for example for the
+  next student.
+\item[\texttt{\textbackslash semestrasetup\{options\}}] Sets the options below.
+\end{description}
+
+\section{Options}
+\begin{description}
+\item[\texttt{scale-us}] The common US 4.0 scale (default). A+ counts as 4.0. P, W and
+  IP are shown but not averaged.
+\item[\texttt{scale-ten}] A 10-point scale common at Indian universities, from O (10)
+  to F (0).
+\item[\texttt{scale}] Your own scale, for example
+  \texttt{scale=\{HD=7, D=6, Pass=none\}}. Grades set to \texttt{none} are shown but not
+  averaged.
+\item[\texttt{digits}] Decimals of the GPA, 2 by default. Only the printed number is
+  rounded, never the values used for the cumulative GPA.
+\item[\texttt{course-name}, \texttt{credits-name}, \texttt{grade-name}, \texttt{points-name},
+  \texttt{gpa-name}] The words in the table, for example to translate them.
+\end{description}
+
+Schools use different scales and rounding rules, so check yours. A grade that is
+not in the scale raises an error, so a typing mistake cannot change a GPA unnoticed.
+
+\section{Licence}
+MIT, see the file \texttt{LICENSE}. The package was written with the help of an AI agent.
+\end{document}

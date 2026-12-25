@@ -1,0 +1,149 @@
+% semestra: grade tables with credit-weighted GPA and CGPA
+% Copyright 2026 Knwdle. MIT License, see LICENSE.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{semestra}{2026-12-26}{0.1.0}{Grade tables with weighted GPA and CGPA}
+\RequirePackage{booktabs,array}
+
+\prop_new:N \l__semestra_scale_prop
+\tl_new:N   \l__semestra_rows_tl
+\tl_new:N   \l__semestra_points_tl
+\tl_new:N   \l__semestra_product_tl
+\fp_new:N   \l__semestra_all_fp
+\fp_new:N   \l__semestra_credits_fp
+\fp_new:N   \l__semestra_sum_fp
+\fp_new:N   \g__semestra_credits_fp
+\fp_new:N   \g__semestra_sum_fp
+\int_new:N  \l__semestra_digits_int
+\bool_new:N \l__semestra_inside_bool
+
+\msg_new:nnn { semestra } { unknown-grade }
+  { Grade~'#1'~of~'#2'~is~not~in~the~scale.~Add~it~with~\token_to_str:N\semestrasetup{scale={...}}. }
+\msg_new:nnn { semestra } { outside }
+  { \token_to_str:N\course\space may~only~be~used~inside~the~semester~environment. }
+
+% Words used in the table
+\tl_new:N \l__semestra_course_tl
+\tl_new:N \l__semestra_credits_tl
+\tl_new:N \l__semestra_grade_tl
+\tl_new:N \l__semestra_pointsname_tl
+\tl_new:N \l__semestra_gpa_tl
+
+\keys_define:nn { semestra }
+  {
+    scale        .code:n    = \__semestra_scale:n {#1} ,
+    scale-us     .code:n    = \__semestra_scale:n
+      { A+=4.0, A=4.0, A-=3.7, B+=3.3, B=3.0, B-=2.7, C+=2.3, C=2.0, C-=1.7,
+        D+=1.3, D=1.0, D-=0.7, F=0, P=none, W=none, IP=none } ,
+    scale-us     .value_forbidden:n = true ,
+    scale-ten    .code:n    = \__semestra_scale:n
+      { O=10, A+=9, A=8, B+=7, B=6, C=5, P=4, F=0, Ab=0, W=none } ,
+    scale-ten    .value_forbidden:n = true ,
+    digits       .int_set:N = \l__semestra_digits_int ,
+    digits       .initial:n = 2 ,
+    course-name  .tl_set:N  = \l__semestra_course_tl ,
+    course-name  .initial:n = Course ,
+    credits-name .tl_set:N  = \l__semestra_credits_tl ,
+    credits-name .initial:n = Credits ,
+    grade-name   .tl_set:N  = \l__semestra_grade_tl ,
+    grade-name   .initial:n = Grade ,
+    points-name  .tl_set:N  = \l__semestra_pointsname_tl ,
+    points-name  .initial:n = Points ,
+    gpa-name     .tl_set:N  = \l__semestra_gpa_tl ,
+    gpa-name     .initial:n = GPA ,
+  }
+
+\cs_new_protected:Npn \__semestra_scale:n #1
+  { \prop_set_from_keyval:Nn \l__semestra_scale_prop {#1} }
+
+\NewDocumentCommand \semestrasetup { m } { \keys_set:nn { semestra } {#1} }
+
+% #1 a number, printed with #2 decimals
+\cs_new:Npn \__semestra_fixed:nn #1#2
+  { \__semestra_pad:en { \fp_eval:n { round(#1, #2) } } {#2} }
+\cs_new:Npn \__semestra_pad:nn #1#2
+  {
+    \int_compare:nNnTF {#2} > { 0 }
+      { \__semestra_pad:w #1 . . \q_stop {#2} }
+      {#1}
+  }
+\cs_generate_variant:Nn \__semestra_pad:nn { e }
+\cs_new:Npn \__semestra_pad:w #1 . #2 . #3 \q_stop #4
+  { #1 . #2 \prg_replicate:nn { #4 - \tl_count:n {#2} } { 0 } }
+
+\NewDocumentCommand \course { m m m }
+  {
+    \bool_if:NTF \l__semestra_inside_bool
+      { \__semestra_course:nnn {#1} {#2} {#3} }
+      { \msg_error:nn { semestra } { outside } }
+  }
+
+\cs_new_protected:Npn \__semestra_course:nnn #1#2#3
+  {
+    \tl_if_blank:nTF {#3}
+      { \tl_set:Nn \l__semestra_points_tl { none } }
+      {
+        \prop_get:NnNF \l__semestra_scale_prop {#3} \l__semestra_points_tl
+          {
+            \msg_error:nnnn { semestra } { unknown-grade } {#3} {#1}
+            \tl_set:Nn \l__semestra_points_tl { none }
+          }
+      }
+    \fp_add:Nn \l__semestra_all_fp {#2}
+    \str_if_eq:VnTF \l__semestra_points_tl { none }
+      { \tl_set:Nn \l__semestra_product_tl { -- } }
+      {
+        \fp_add:Nn \l__semestra_credits_fp {#2}
+        \fp_add:Nn \l__semestra_sum_fp { #2 * \l__semestra_points_tl }
+        \tl_set:Nx \l__semestra_product_tl
+          { \__semestra_fixed:nn { #2 * \l__semestra_points_tl } { 1 } }
+      }
+    \tl_put_right:Nn \l__semestra_rows_tl { #1 & #2 & #3 & }
+    \tl_put_right:NV \l__semestra_rows_tl \l__semestra_product_tl
+    \tl_put_right:Nn \l__semestra_rows_tl { \\ }
+  }
+
+\cs_new:Npn \__semestra_average:NN #1#2
+  {
+    \fp_compare:nNnTF { #1 } > { 0 }
+      { \__semestra_fixed:nn { #2 / #1 } { \int_use:N \l__semestra_digits_int } }
+      { -- }
+  }
+
+\NewDocumentEnvironment { semester } { m }
+  {
+    \par \addvspace { \medskipamount }
+    \bool_set_true:N \l__semestra_inside_bool
+    \tl_clear:N \l__semestra_rows_tl
+    \fp_zero:N \l__semestra_all_fp
+    \fp_zero:N \l__semestra_credits_fp
+    \fp_zero:N \l__semestra_sum_fp
+    \ignorespaces
+  }
+  {
+    \fp_gadd:Nn \g__semestra_credits_fp { \l__semestra_credits_fp }
+    \fp_gadd:Nn \g__semestra_sum_fp { \l__semestra_sum_fp }
+    \noindent
+    \begin{minipage}{\linewidth}
+      \textbf{#1} \par \smallskip
+      \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
+        \toprule
+        \l__semestra_course_tl & \l__semestra_credits_tl
+          & \l__semestra_grade_tl & \l__semestra_pointsname_tl \\
+        \midrule
+        \l__semestra_rows_tl
+        \midrule
+        \textbf{\l__semestra_gpa_tl} & \fp_use:N \l__semestra_all_fp & &
+        \textbf{\__semestra_average:NN \l__semestra_credits_fp \l__semestra_sum_fp} \\
+        \bottomrule
+      \end{tabular*}
+    \end{minipage}
+    \par \addvspace { \medskipamount }
+  }
+
+\NewExpandableDocumentCommand \cumulativegpa { }
+  { \__semestra_average:NN \g__semestra_credits_fp \g__semestra_sum_fp }
+\NewDocumentCommand \resetgpa { }
+  { \fp_gzero:N \g__semestra_credits_fp \fp_gzero:N \g__semestra_sum_fp }
+
+\semestrasetup { scale-us }
+\endinput

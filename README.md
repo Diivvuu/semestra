@@ -62,7 +62,7 @@ auto result = gpa([Course("Calculus I", 4, "A-")], usScale);
 
 `us` is the common 4.0 scale, where `A+` counts as 4.0. `ten_point` runs from `O` (10) to `F` (0). Schools differ, so check yours and pass your own scale if needed.
 
-There is also a [version for Typst documents](https://github.com/typst/packages/pull/6797).
+The [latex](latex) folder has a LaTeX package that prints grade tables with the same maths. There is also a [version for Typst documents](https://github.com/typst/packages/pull/6797).
 
 ## License
 
