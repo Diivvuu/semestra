@@ -1,0 +1,14 @@
+[package]
+name = "semestra"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Credit-weighted GPA and CGPA with custom grade scales, plus a small command line tool"
+license = "MIT"
+homepage = "https://knwdle.com"
+repository = "https://github.com/Diivvuu/semestra"
+documentation = "https://docs.rs/semestra"
+readme = "README.md"
+keywords = ["gpa", "cgpa", "grades", "credits", "education"]
+categories = ["command-line-utilities", "mathematics"]
+include = ["src/**", "tests/**", "README.md", "LICENSE"]

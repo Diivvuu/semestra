@@ -1,0 +1,35 @@
+name: semestra
+base: core24
+version: "0.1.0"
+summary: Work out your GPA and CGPA from a list of courses
+description: |
+  semestra reads a plain list of courses, credits and grades and prints the
+  credit-weighted GPA of each semester and the cumulative GPA. It can also tell
+  you the average you need over your next credits to reach a target.
+
+  Passes, withdrawals and courses without a grade are left out of the average.
+  A US 4.0 scale and a 10-point scale are included.
+
+  Files must be in your home folder, or pipe the list in:
+  cat grades.csv | semestra
+license: MIT
+website: https://knwdle.com
+source-code: https://github.com/Diivvuu/semestra
+issues: https://github.com/Diivvuu/semestra/issues
+contact: divyanshu@knwdle.com
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  semestra:
+    command: bin/semestra
+    plugs: [home]
+
+parts:
+  semestra:
+    plugin: rust
+    source: .

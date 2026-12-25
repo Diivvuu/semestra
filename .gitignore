@@ -1,0 +1,7 @@
+target/
+Cargo.lock
+.dub/
+*.a
+libsemestra*
+semestra-test-library*
+dub.selections.json

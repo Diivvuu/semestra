@@ -1,0 +1,9 @@
+{
+  "name": "semestra",
+  "description": "Credit-weighted GPA and CGPA with custom grade scales",
+  "authors": ["Knwdle"],
+  "homepage": "https://knwdle.com",
+  "copyright": "Copyright 2026, Knwdle",
+  "license": "MIT",
+  "targetType": "library"
+}
