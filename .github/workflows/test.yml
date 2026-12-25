@@ -16,3 +16,13 @@ jobs:
         with:
           compiler: ldc-latest
       - run: dub test
+  snap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: snapcore/action-build@v1
+        id: build
+      - run: |
+          sudo snap install --dangerous "${{ steps.build.outputs.snap }}"
+          printf 'Calculus I, 4, A-\nChemistry, 4, B+\n' | semestra | tee out.txt
+          grep -qx 'GPA: 3.50' out.txt
