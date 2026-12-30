@@ -5,3 +5,5 @@ Cargo.lock
 libsemestra*
 semestra-test-library*
 dub.selections.json
+r/*.tar.gz
+*.Rcheck/

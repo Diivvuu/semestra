@@ -1,0 +1,21 @@
+Package: semestra
+Title: Grade Point Averages and University Percentage Conversion Rules
+Version: 0.1.0
+Authors@R: c(
+    person("Divyanshu", "Bawa", email = "divyanshu@knwdle.com",
+           role = c("aut", "cre")),
+    person("Knwdle", role = "cph"))
+Description: Calculates credit-weighted grade point averages by term and
+    cumulatively, on built-in or custom grade scales, and the average needed
+    to reach a target. Converts cumulative grade point averages to
+    percentages and back with the published rules of Indian universities,
+    each stored with its quoted clause and source document. Also includes
+    Early Decision and overall admission counts for 54 colleges in the
+    United States, read from their Common Data Sets, with a function that
+    separates the two groups of applicants.
+License: MIT + file LICENSE
+URL: https://github.com/Diivvuu/semestra, https://knwdle.com
+BugReports: https://github.com/Diivvuu/semestra/issues
+Encoding: UTF-8
+Depends: R (>= 3.5.0)
+LazyData: true
